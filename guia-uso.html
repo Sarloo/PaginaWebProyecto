@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guía de Uso - Sistema de Gestión de Farmacia</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f4f9f9;
+      color: #333;
+      line-height: 1.6;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #008080, #006666);
+      color: white;
+      padding: 15px;
+      position: relative;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    header img {
+      width: 45px;
+      height: 45px;
+      margin: 0 10px;
+      filter: brightness(0) invert(1);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+    .menu-toggle {
+      position: absolute;
+      left: 15px;
+      top: 20px;
+      font-size: 24px;
+      cursor: pointer;
+    }
+    nav {
+      display: none;
+      flex-direction: column;
+      background: #006666;
+      position: absolute;
+      top: 60px;
+      left: 0;
+      width: 220px;
+      height: 100vh;
+      padding-top: 20px;
+      z-index: 1000;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+      overflow-y: auto;
+    }
+    nav a {
+      color: white;
+      padding: 12px 20px;
+      text-decoration: none;
+      display: block;
+      transition: background 0.3s;
+      border-bottom: 1px solid #008080;
+    }
+    nav a:hover {
+      background: #009999;
+    }
+    .search-bar {
+      text-align: center;
+      margin: 15px;
+      position: relative;
+    }
+    .search-bar input {
+      padding: 10px 15px;
+      width: 70%;
+      border-radius: 25px;
+      border: 1px solid #ccc;
+      outline: none;
+      transition: box-shadow 0.3s;
+    }
+    .search-bar input:focus {
+      box-shadow: 0 0 5px rgba(0, 102, 102, 0.5);
+    }
+    .search-results {
+      margin: 10px auto;
+      width: 70%;
+      background: white;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      display: none;
+      position: absolute;
+      z-index: 500;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    .search-results div {
+      padding: 10px;
+      cursor: pointer;
+      border-bottom: 1px solid #eee;
+    }
+    .search-results div:hover {
+      background: #f0f0f0;
+    }
+    main {
+      padding: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    section {
+      background: white;
+      padding: 0;
+      border-radius: 12px;
+      box-shadow: 0px 4px 8px rgba(0,0,0,0.1);
+      overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s;
+      margin-bottom: 25px;
+    }
+    section:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+    }
+    section h2 {
+      margin: 0;
+      color: white;
+      background: #008080;
+      padding: 15px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.3s;
+    }
+    section h2:hover {
+      background: #006666;
+    }
+    section h2::after {
+      content: "▼";
+      font-size: 0.8em;
+      transition: transform 0.3s;
+    }
+    section.collapsed h2::after {
+      transform: rotate(-90deg);
+    }
+    .section-content {
+      padding: 20px;
+      max-height: 1000px;
+      overflow: hidden;
+      transition: max-height 0.5s ease-out;
+    }
+    section.collapsed .section-content {
+      max-height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+    footer {
+      background: #004d4d;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      margin-top: 20px;
+    }
+    
+    /* Estilos específicos para la guía */
+    .guide-header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding: 20px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .guide-header h1 {
+      color: #008080;
+      margin-bottom: 10px;
+    }
+    .guide-header p {
+      color: #666;
+      font-size: 1.1em;
+    }
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin: 20px 0;
+    }
+    .image-container {
+      text-align: center;
+      background: #f9f9f9;
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid #e0e0e0;
+    }
+    .image-placeholder {
+      width: 100%;
+      height: 200px;
+      background: #e8f4f4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 5px;
+      margin-bottom: 10px;
+      color: #008080;
+      font-weight: bold;
+    }
+    .image-caption {
+      font-style: italic;
+      color: #666;
+      font-size: 0.9em;
+    }
+    .step-by-step {
+      margin: 20px 0;
+    }
+    .step {
+      display: flex;
+      margin-bottom: 15px;
+      align-items: flex-start;
+    }
+    .step-number {
+      background: #008080;
+      color: white;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 15px;
+      flex-shrink: 0;
+    }
+    .step-content {
+      flex: 1;
+    }
+    .code-example {
+      background: #f5f5f5;
+      border-left: 4px solid #008080;
+      padding: 10px;
+      margin: 15px 0;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9em;
+      border-radius: 0 5px 5px 0;
+      overflow-x: auto;
+    }
+    .tip-box {
+      background: #e8f4f4;
+      border-left: 4px solid #008080;
+      padding: 10px 15px;
+      margin: 15px 0;
+      border-radius: 0 5px 5px 0;
+    }
+    .warning-box {
+      background: #ffe8e8;
+      border-left: 4px solid #ff4444;
+      padding: 10px 15px;
+      margin: 15px 0;
+      border-radius: 0 5px 5px 0;
+    }
+    .btn {
+      display: inline-block;
+      background: #008080;
+      color: white;
+      padding: 8px 15px;
+      border-radius: 4px;
+      text-decoration: none;
+      margin: 5px;
+      transition: background 0.3s;
+    }
+    .btn:hover {
+      background: #006666;
+    }
+    .back-btn {
+      display: inline-block;
+      background: #008080;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 30px;
+      text-decoration: none;
+      margin: 20px 0;
+      transition: all 0.3s;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .back-btn:hover {
+      background: #006666;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+    .feature-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 10px;
+      margin: 15px 0;
+    }
+    .feature-item {
+      background: #f0f8f8;
+      padding: 10px;
+      border-radius: 5px;
+      border-left: 3px solid #008080;
+    }
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 15px 0;
+    }
+    .comparison-table th, .comparison-table td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: left;
+    }
+    .comparison-table th {
+      background: #008080;
+      color: white;
+    }
+    .comparison-table tr:nth-child(even) {
+      background: #f9f9f9;
+    }
+    .method-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 15px 0;
+    }
+    .method-table th, .method-table td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: left;
+    }
+    .method-table th {
+      background: #008080;
+      color: white;
+    }
+    .method-table tr:nth-child(even) {
+      background: #f9f9f9;
+    }
+    .class-hierarchy {
+      background: #f0f8f8;
+      padding: 15px;
+      border-radius: 8px;
+      margin: 15px 0;
+      font-family: 'Courier New', monospace;
+    }
+    
+    @media (max-width: 768px) {
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="menu-toggle">☰</span>
+    <img src="https://cdn-icons-png.flaticon.com/512/2966/2966488.png" alt="Farmacia">
+    <h1>Guía de Uso - Sistema de Gestión de Farmacia</h1>
+    <img src="https://cdn-icons-png.flaticon.com/512/1048/1048953.png" alt="Hospital">
+  </header>
+
+  <nav id="menu">
+    <a href="#inicio">Inicio</a>
+    <a href="#arquitectura">Arquitectura del Sistema</a>
+    <a href="#main">Main.java</a>
+    <a href="#clases-principales">Clases Principales</a>
+    <a href="#estructuras-datos">Estructuras de Datos</a>
+    <a href="#menu-sistema">Menú del Sistema</a>
+    <a href="#gestion-tareas">Gestión de Tareas</a>
+    <a href="#gestion-empleados">Gestión de Empleados</a>
+    <a href="#algoritmos">Algoritmos Implementados</a>
+    <a href="#estadisticas">Estadísticas</a>
+    <a href="#configuracion">Configuración</a>
+    <a href="#resolucion-problemas">Resolución de Problemas</a>
+    <a href="#ejemplos">Ejemplos Prácticos</a>
+    <a href="index.html">Volver al Instructivo</a>
+  </nav>
+
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Buscar en la guía de uso...">
+    <div id="results" class="search-results"></div>
+  </div>
+
+  <main>
+    <div class="guide-header">
+      <h1>Guía Completa de Uso del Sistema</h1>
+      <p>Esta guía te ayudará a comprender y utilizar eficientemente el Sistema de Gestión de Farmacia</p>
+      <a href="Instructivo Farmacia.html" class="back-btn">← Volver al Instructivo Principal</a>
+    </div>
+
+    <section id="inicio">
+      <h2>Introducción al Sistema</h2>
+      <div class="section-content">
+        <div class="content-grid">
+          <div>
+            <p>El <strong>Sistema de Gestión de Farmacia</strong> es una aplicación Java diseñada para optimizar la administración de tareas y recursos humanos en una farmacia. Combina estructuras de datos eficientes con una interfaz intuitiva.</p>
+            
+            <div class="tip-box">
+              <strong>Características principales:</strong>
+              <ul>
+                <li>Gestión priorizada de tareas</li>
+                <li>Asignación inteligente de empleados</li>
+                <li>Seguimiento de estado en tiempo real</li>
+                <li>Estadísticas y reportes</li>
+                <li>Múltiples estructuras de datos optimizadas</li>
+              </ul>
+            </div>
+          </div>
+          
+          <div class="image-container">
+            <img src="Main.png" alt="Diagrama general del sistema" class="image-placeholder">
+            <p class="image-caption">Arquitectura general del Sistema de Gestión de Farmacia</p>
+          </div>
+        </div>
+        
+        <h3>Requisitos del Sistema</h3>
+        <div class="feature-list">
+          <div class="feature-item">
+            <strong>Java 8 o superior</strong><br>
+            JDK instalado y configurado
+          </div>
+          <div class="feature-item">
+            <strong>Memoria RAM</strong><br>
+            Mínimo 2GB recomendados
+          </div>
+          <div class="feature-item">
+            <strong>Sistema Operativo</strong><br>
+            Windows, Linux o macOS
+          </div>
+          <div class="feature-item">
+            <strong>Terminal/Consola</strong><br>
+            Para ejecutar la aplicación
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="arquitectura">
+      <h2>Arquitectura del Sistema</h2>
+      <div class="section-content">
+        <div class="content-grid">
+          <div>
+            <h3>Modelo de Capas</h3>
+            <p>El sistema sigue una arquitectura modular organizada en capas:</p>
+            
+            <div class="step-by-step">
+              <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                  <strong>Capa de Presentación</strong><br>
+                  Interfaz de consola (Main.java)
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                  <strong>Capa de Lógica de Negocio</strong><br>
+                  Gestores (EmployeeManager) y controladores
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                  <strong>Capa de Estructuras de Datos</strong><br>
+                  Listas, pilas, colas y árboles
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                  <strong>Capa de Entidades</strong><br>
+                  TareaFarmacia, Empleado, Node
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="image-container">
+            <img src="Capas.png" alt="Diagrama de arquitectura" class="image-placeholder">
+            <p class="image-caption">Diagrama de capas del sistema</p>
+          </div>
+        </div>
+        
+        <h3>Flujo de Datos</h3>
+        <div class="content-grid">
+          <div>
+            <p>El sistema maneja el flujo de información de la siguiente manera:</p>
+            <ol>
+              <li>Entrada del usuario mediante menú de consola</li>
+              <li>Procesamiento por los gestores correspondientes</li>
+              <li>Almacenamiento en estructuras de datos optimizadas</li>
+              <li>Recuperación y presentación de resultados</li>
+              <li>Actualización de estados y estadísticas</li>
+            </ol>
+          </div>
+          
+          <div class="image-container">
+            <img src="Flujo.png" alt="Flujo de datos" class="image-placeholder">
+            <p class="image-caption">Diagrama de flujo de datos</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="main">
+      <h2>Main.java - Punto de Entrada</h2>
+      <div class="section-content">
+        <div class="content-grid">
+          <div>
+            <p>La clase <strong>Main.java</strong> es el punto de entrada del sistema. Contiene el método principal (<code>main</code>) y gestiona el flujo de ejecución de la aplicación.</p>
+            
+            <div class="code-example">
+// Estructura básica de Main.java<br>
+public class Main {<br>
+&nbsp;&nbsp;public static void main(String[] args) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;// Inicializar componentes del sistema<br>
+&nbsp;&nbsp;&nbsp;&nbsp;inicializarSistema();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;// Mostrar menú principal<br>
+&nbsp;&nbsp;&nbsp;&nbsp;mostrarMenuPrincipal();<br>
+&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;<br>
+&nbsp;&nbsp;private static void mostrarMenuPrincipal() {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;// Implementación del menú interactivo<br>
+&nbsp;&nbsp;}<br>
+}
+            </div>
+          </div>
+          
+          <div class="image-container">
+            <img src="Flujo.png" alt="Flujo del programa Main.java" class="image-placeholder">
+            <p class="image-caption">Diagrama de flujo del método main</p>
+          </div>
+        </div>
+        
+        <h3>Métodos Principales de Main.java</h3>
+        <table class="method-table">
+          <tr>
+            <th>Método</th>
+            <th>Descripción</th>
+            <th>Parámetros</th>
+          </tr>
+          <tr>
+            <td>main(String[] args)</td>
+            <td>Punto de entrada de la aplicación</td>
+            <td>args - Argumentos de línea de comandos</td>
+          </tr>
+          <tr>
+            <td>mostrarMenuPrincipal()</td>
+            <td>Muestra el menú interactivo principal</td>
+            <td>Ninguno</td>
+          </tr>
+          <tr>
+            <td>procesarOpcion(int opcion)</td>
+            <td>Ejecuta la acción correspondiente a la opción seleccionada</td>
+            <td>opcion - Número de opción del menú</td>
+          </tr>
+          <tr>
+            <td>inicializarSistema()</td>
+            <td>Prepara todas las estructuras de datos necesarias</td>
+            <td>Ninguno</td>
+          </tr>
+        </table>
+      </div>
+    </section>
+
+    <section id="clases-principales">
+      <h2>Clases Principales del Sistema</h2>
+      <div class="section-content">
+        <h3>Jerarquía de Clases</h3>
+        <div class="class-hierarchy">
+          SistemaGestiónFarmacia<br>
+          ├── Main<br>
+          ├── TareaFarmacia<br>
+          ├── Node<br>
+          ├── Empleado<br>
+          ├── EmployeeNode<br>
+          ├── Estructuras de Datos<br>
+          │&nbsp;&nbsp;├── Pila<br>
+          │&nbsp;&nbsp;├── ListaTareas<br>
+          │&nbsp;&nbsp;├── ColaPrioridad<br>
+          │&nbsp;&nbsp;└── EmployeeTree<br>
+          └── Gestores<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;└── EmployeeManager
+        </div>
+        
+        <h3>Descripción de Clases</h3>
+        <div class="feature-list">
+          <div class="feature-item">
+            <strong>TareaFarmacia</strong><br>
+            Representa una tarea con ID, tipo, prioridad, estado y tiempo estimado
+          </div>
+          <div class="feature-item">
+            <strong>Empleado</strong><br>
+            Modela un empleado con habilidades, carga de trabajo y departamento
+          </div>
+          <div class="feature-item">
+            <strong>EmployeeManager</strong><br>
+            Gestiona empleados usando árboles binarios y algoritmos de asignación
+          </div>
+          <div class="feature-item">
+            <strong>Estructuras de Datos</strong><br>
+            Implementaciones optimizadas para diferentes tipos de tareas
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="estructuras-datos">
+      <h2>Estructuras de Datos Implementadas</h2>
+      <div class="section-content">
+        <div class="content-grid">
+          <div>
+            <h3>Comparación de Estructuras</h3>
+            <table class="comparison-table">
+              <tr>
+                <th>Estructura</th>
+                <th>Complejidad Insercion</th>
+                <th>Complejidad Búsqueda</th>
+                <th>Uso en Sistema</th>
+              </tr>
+              <tr>
+                <td>Lista Enlazada</td>
+                <td>O(1)</td>
+                <td>O(n)</td>
+                <td>Tareas generales</td>
+              </tr>
+              <tr>
+                <td>Pila (LIFO)</td>
+                <td>O(1)</td>
+                <td>O(1)</td>
+                <td>Tareas urgentes</td>
+              </tr>
+              <tr>
+                <td>Cola Prioridad</td>
+                <td>O(log n)</td>
+                <td>O(1)</td>
+                <td>Tareas prioritarias</td>
+              </tr>
+              <tr>
+                <td>Árbol Binario</td>
+                <td>O(log n)</td>
+                <td>O(log n)</td>
+                <td>Organización empleados</td>
+              </tr>
+            </table>
+          </div>
+        
+        <h3>Selección de Estructuras por Tipo de Tarea</h3>
+        <div class="content-grid">
+          <div>
+            <div class="tip-box">
+              <strong>Pila - Tareas Urgentes</strong><br>
+              Último en entrar, primero en salir. Ideal para emergencias.
+            </div>
+            <div class="tip-box">
+              <strong>Cola de Prioridad - Tareas Prioritarias</strong><br>
+              Ordenamiento por importancia, no por orden de llegada.
+            </div>
+          </div>
+          <div>
+            <div class="tip-box">
+              <strong>Lista Enlazada - Tareas Generales</strong><br>
+              Flexibilidad para inserción y eliminación en cualquier posición.
+            </div>
+            <div class="tip-box">
+              <strong>Árbol Binario - Empleados</strong><br>
+              Búsqueda eficiente y organización jerárquica.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="menu-sistema">
+      <h2>Menú del Sistema</h2>
+      <div class="section-content">
+        <div class="content-grid">
+          <div>
+            <p>El sistema presenta un menú interactivo en consola con las siguientes opciones:</p>
+            
+            <div class="step-by-step">
+              <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                  <strong>Gestión de Tareas</strong> - Agregar, procesar, completar y eliminar tareas
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                  <strong>Gestión de Empleados</strong> - Agregar, buscar y asignar empleados
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                  <strong>Estadísticas</strong> - Ver reportes y métricas del sistema
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                  <strong>Salir</strong> - Cerrar la aplicación
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="image-container">
+            <img src="Main.png" alt="Captura del menú principal" class="image-placeholder">
+            <p class="image-caption">Vista del menú principal en consola</p>
+          </div>
+        </div>
+        
+        <h3>Navegación Avanzada</h3>
+        <div class="content-grid">
+          <div>
+            <p><strong>Atajos de Teclado:</strong></p>
+            <ul>
+              <li>Use números para seleccionar opciones rápidamente</li>
+              <li>Presione Enter después de cada entrada</li>
+              <li>Use Ctrl+C para salir en caso de emergencia</li>
+            </ul>
+          </div>
+          <div>
+            <p><strong>Validación de Entrada:</strong></p>
+            <ul>
+              <li>El sistema valida todos los datos ingresados</li>
+              <li>Mensajes de error descriptivos</li>
+              <li>Oportunidad de corregir entradas inválidas</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gestion-tareas">
+      <h2>Gestión de Tareas</h2>
+      <div class="section-content">
+        <div class="content-grid">
+          <div>
+            <h3>Tipos de Tareas Disponibles</h3>
+            <div class="feature-list">
+              <div class="feature-item">
+                <strong>URGENTE</strong><br>
+                Atención inmediata, va a la pila
+              </div>
+              <div class="feature-item">
+                <strong>RECETA</strong><br>
+                Procesamiento de recetas médicas
+              </div>
+              <div class="feature-item">
+                <strong>INVENTARIO</strong><br>
+                Control y gestión de stock
+              </div>
+              <div class="feature-item">
+                <strong>ADMINISTRATIVA</strong><br>
+                Tareas de oficina y gestión
+              </div>
+            </div>
+          </div>
+          
+          <div class="image-container">
+            <img src="Tareas.png" alt="Diagrama de tipos de tareas" class="image-placeholder">
+            <p class="image-caption">Clasificación de tipos de tareas</p>
+          </div>
+        </div>
+        
+        <h3>Estados de una Tarea</h3>
+        <div class="content-grid">
+          <div>
+            <div class="step-by-step">
+              <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                  <strong>PENDIENTE</strong><br>
+                  Tarea creada pero no asignada
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                  <strong>EN PROCESO</strong><br>
+                  Tarea asignada y en ejecución
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                  <strong>COMPLETADA</strong><br>
+                  Tarea finalizada exitosamente
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="image-container">
+            <img src="Estados.jpg" alt="Flujo de estados" class="image-placeholder">
+            <p class="image-caption">Diagrama de transición de estados</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gestion-empleados">
+      <h2>Gestión de Empleados</h2>
+      <div class="section-content">
+        <h3>Estructura de Datos para Empleados</h3>
+        <div class="content-grid">
+          <div>
+            <p>El sistema utiliza un <strong>árbol binario de búsqueda</strong> para organizar a los empleados, permitiendo:</p>
+            <ul>
+              <li>Búsqueda eficiente (O(log n))</li>
+              <li>Inserción ordenada</li>
+              <li>Recorridos in-order, pre-order y post-order</li>
+              <li>Balanceo automático</li>
+            </ul>
+            
+            <div class="code-example">
+// Ejemplo de creación del árbol de empleados<br>
+EmployeeTree arbolEmpleados = new EmployeeTree();<br>
+arbolEmpleados.insertar(empleado1);<br>
+arbolEmpleados.insertar(empleado2);<br>
+Empleado encontrado = arbolEmpleados.buscar(idBuscado);
+            </div>
+          </div>
+          
+          <div class="image-container">
+            <img src="Binario.jpg" alt="Árbol binario de empleados" class="image-placeholder">
+            <p class="image-caption">Estructura del árbol binario de empleados</p>
+          </div>
+        </div>
+        
+        <h3>Atributos del Empleado</h3>
+        <table class="method-table">
+          <tr>
+            <th>Atributo</th>
+            <th>Tipo</th>
+            <th>Descripción</th>
+          </tr>
+          <tr>
+            <td>id</td>
+            <td>int</td>
+            <td>Identificador único del empleado</td>
+          </tr>
+          <tr>
+            <td>nombre</td>
+            <td>String</td>
+            <td>Nombre completo del empleado</td>
+          </tr>
+          <tr>
+            <td>departamento</td>
+            <td>String</td>
+            <td>Área de trabajo (Farmacia, Almacén, Administración)</td>
+          </tr>
+          <tr>
+            <td>puesto</td>
+            <td>String</td>
+            <td>Cargo o posición</td>
+          </tr>
+          <tr>
+            <td>habilidades</td>
+            <td>List&lt;String&gt;</td>
+            <td>Lista de habilidades especializadas</td>
+          </tr>
+          <tr>
+            <td>cargaTrabajo</td>
+            <td>int</td>
+            <td>Nivel de carga actual (0-10)</td>
+          </tr>
+        </table>
+      </div>
+    </section>
+
+    <section id="algoritmos">
+      <h2>Algoritmos Implementados</h2>
+      <div class="section-content">
+        <div class="content-grid">
+          <div>
+            <h3>Algoritmo de Asignación Óptima</h3>
+            <p>El sistema utiliza un algoritmo que considera múltiples factores:</p>
+            
+            <div class="step-by-step">
+              <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                  <strong>Filtrado por Habilidades</strong><br>
+                  Solo empleados con habilidades requeridas
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                  <strong>Evaluación de Carga</strong><br>
+                  Prioriza empleados con menor carga de trabajo
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                  <strong>Experiencia Relevante</strong><br>
+                  Considera experiencia en tipo de tarea similar
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                  <strong>Selección Final</strong><br>
+                  Empleado con mejor puntuación combinada
+                </div>
+              </div>
+            </div>
+          </div>
+        
+        <h3>Algoritmo Divide y Vencerás</h3>
+        <div class="content-grid">
+          <div>
+            <p>Para la distribución equitativa de carga de trabajo:</p>
+            <ol>
+              <li><strong>Dividir</strong> - Separar empleados por departamento</li>
+              <li><strong>Conquistar</strong> - Asignar tareas dentro de cada grupo</li>
+              <li><strong>Combinar</strong> - Ajustar entre departamentos si es necesario</li>
+            </ol>
+            
+            <div class="code-example">
+// Pseudocódigo del algoritmo<br>
+public void distribuirCarga() {<br>
+&nbsp;&nbsp;if (empleados.size() <= 1) return;<br>
+&nbsp;&nbsp;<br>
+&nbsp;&nbsp;List<Empleado> mitad1 = dividir(empleados, 0, mitad);<br>
+&nbsp;&nbsp;List<Empleado> mitad2 = dividir(empleados, mitad, empleados.size());<br>
+&nbsp;&nbsp;<br>
+&nbsp;&nbsp;distribuirCarga(mitad1);<br>
+&nbsp;&nbsp;distribuirCarga(mitad2);<br>
+&nbsp;&nbsp;<br>
+&nbsp;&nbsp;combinar(mitad1, mitad2);<br>
+}
+            </div>
+          </div>
+          
+          <div class="image-container">
+            <img src="Divide.png" alt="Algoritmo divide y vencerás" class="image-placeholder">
+            <p class="image-caption">Visualización del algoritmo recursivo</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="estadisticas">
+      <h2>Estadísticas y Reportes</h2>
+      <div class="section-content">
+        <div class="content-grid">
+          <div>
+            <h3>Métricas Disponibles</h3>
+            <div class="feature-list">
+              <div class="feature-item">
+                <strong>Eficiencia General</strong><br>
+                Tasa de finalización de tareas
+              </div>
+              <div class="feature-item">
+                <strong>Tiempo Promedio</strong><br>
+                Duración media por tipo de tarea
+              </div>
+              <div class="feature-item">
+                <strong>Carga por Departamento</strong><br>
+                Distribución de trabajo por área
+              </div>
+              <div class="feature-item">
+                <strong>Empleados Más Productivos</strong><br>
+                Ranking por tareas completadas
+              </div>
+            </div>
+          </div>
+          
+          <div class="image-container">
+            <img src="Estadisticas.png" alt="Ejemplo de dashboard" class="image-placeholder">
+            <p class="image-caption">Dashboard de estadísticas del sistema</p>
+          </div>
+        </div>
+        
+        <h3>Reportes Automáticos</h3>
+        <div class="content-grid">
+          <div>
+            <p>El sistema genera reportes en los siguientes intervalos:</p>
+            <ul>
+              <li><strong>Diario</strong> - Resumen de actividades del día</li>
+              <li><strong>Semanal</strong> - Tendencias y métricas acumuladas</li>
+              <li><strong>Mensual</strong> - Análisis de productividad y eficiencia</li>
+              <li><strong>Bajo Demanda</strong> - Reportes personalizados</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="configuracion">
+      <h2>Configuración del Sistema</h2>
+      <div class="section-content">
+        <h3>Parámetros Configurables</h3>
+        <div class="content-grid">
+          <div>
+            <table class="method-table">
+              <tr>
+                <th>Parámetro</th>
+                <th>Valor Predeterminado</th>
+                <th>Descripción</th>
+              </tr>
+              <tr>
+                <td>MAX_TAREAS_PENDIENTES</td>
+                <td>100</td>
+                <td>Límite máximo de tareas pendientes</td>
+              </tr>
+              <tr>
+                <td>CARGA_MAXIMA_EMPLEADO</td>
+                <td>10</td>
+                <td>Carga máxima por empleado</td>
+              </tr>
+              <tr>
+                <td>TIEMPO_MAXIMO_ESTIMADO</td>
+                <td>480</td>
+                <td>Tiempo máximo estimado por tarea (minutos)</td>
+              </tr>
+              <tr>
+                <td>PRIORIDAD_ALTA_LIMITE</td>
+                <td>3</td>
+                <td>Límite de tareas de alta prioridad simultáneas</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+        
+        <h3>Personalización</h3>
+        <div class="tip-box">
+          <strong>Nota:</strong> Los parámetros del sistema pueden ser modificados editando las constantes en las clases correspondientes. Se recomienda realizar backup antes de realizar cambios.
+        </div>
+      </div>
+    </section>
+
+    <section id="resolucion-problemas">
+      <h2>Resolución de Problemas</h2>
+      <div class="section-content">
+        <h3>Problemas Comunes y Soluciones</h3>
+        <div class="content-grid">
+          <div>
+            <div class="warning-box">
+              <strong>Error: "Memoria insuficiente"</strong><br>
+              <strong>Solución:</strong> Aumentar la memoria asignada a la JVM usando -Xmx parameter
+            </div>
+            
+            <div class="warning-box">
+              <strong>Error: "Tarea no encontrada"</strong><br>
+              <strong>Solución:</strong> Verificar que el ID de tarea existe y está correctamente escrito
+            </div>
+          </div>
+          
+          <div>
+            <div class="warning-box">
+              <strong>Error: "Empleado no disponible"</strong><br>
+              <strong>Solución:</strong> Revisar carga de trabajo o agregar más empleados al sistema
+            </div>
+            
+            <div class="warning-box">
+              <strong>Error: "Estructura de datos llena"</strong><br>
+              <strong>Solución:</strong> Completar tareas pendientes o aumentar límites en configuración
+            </div>
+          </div>
+        </div>
+        
+        <h3>Mantenimiento Preventivo</h3>
+        <div class="step-by-step">
+          <div class="step">
+            <div class="step-number">1</div>
+            <div class="step-content">
+              <strong>Backup Regular</strong><br>
+              Exportar datos importantes semanalmente
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-number">2</div>
+            <div class="step-content">
+              <strong>Limpieza de Datos</strong><br>
+              Eliminar tareas antiguas completadas mensualmente
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-number">3</div>
+            <div class="step-content">
+              <strong>Actualización de Empleados</strong><br>
+              Mantener información de empleados actualizada
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-number">4</div>
+            <div class="step-content">
+              <strong>Revisión de Estadísticas</strong><br>
+              Monitorear métricas para detectar problemas temprano
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ejemplos">
+      <h2>Ejemplos Prácticos de Uso</h2>
+      <div class="section-content">
+        <div class="content-grid">
+          <div>
+            <h3>Escenario 1: Receta Urgente</h3>
+            <div class="step-by-step">
+              <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                  Un cliente llega con una receta marcada como URGENTE
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                  Se crea una tarea con tipo "URGENTE" y prioridad "ALTA"
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                  El sistema asigna automáticamente a un farmacéutico disponible
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                  La tarea se completa y se registra en el sistema
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="image-container">
+            
+            <img src="Urgente.png" alt="Flujo receta urgente" class="image-placeholder">
+            <p class="image-caption">Procesamiento de receta urgente</p>
+          </div>
+        </div>
+        
+        <div class="content-grid">
+          <div>
+            <h3>Escenario 2: Inventario Mensual</h3>
+            <div class="step-by-step">
+              <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                  Programación del inventario mensual
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                  Creación de tarea tipo "INVENTARIO" con prioridad "MEDIA"
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                  Asignación a personal de almacén con habilidades en inventario
+                </div>
+              </div>
+              <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                  Seguimiento del progreso hasta completar
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="image-container">
+            <img src="Inventario.png" alt="Proceso de inventario" class="image-placeholder">
+            <p class="image-caption">Gestión del proceso de inventario</p>
+          </div>
+        </div>
+        
+        <div class="tip-box">
+          <strong>Mejores Prácticas:</strong>
+          <ul>
+            <li>Revise diariamente las tareas pendientes</li>
+            <li>Actualice el estado de las tareas conforme avanza</li>
+            <li>Utilice las estadísticas para identificar cuellos de botella</li>
+            <li>Mantenga actualizada la información de los empleados</li>
+            <li>Realice backups regulares de los datos</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Elaborado por el equipo "Yo Este" | Guía de Uso v2.0 | <a href="#inicio" style="color: #80d0d0;">Volver al Inicio</a>
+  </footer>
+
+  <script>
+    const menuToggle = document.querySelector('.menu-toggle');
+    const menu = document.getElementById('menu');
+    const searchInput = document.getElementById('searchInput');
+    const resultsBox = document.getElementById('results');
+    const sections = document.querySelectorAll('section');
+
+    // Función para alternar la visibilidad del contenido de las secciones
+    sections.forEach(section => {
+      const title = section.querySelector('h2');
+      title.addEventListener('click', () => {
+        section.classList.toggle('collapsed');
+      });
+    });
+
+    menuToggle.addEventListener('click', () => {
+      menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex';
+    });
+
+    document.querySelectorAll('nav a').forEach(link => {
+      link.addEventListener('click', () => {
+        menu.style.display = 'none';
+      });
+    });
+
+    searchInput.addEventListener('input', () => {
+      const query = searchInput.value.toLowerCase();
+      resultsBox.innerHTML = '';
+      if (query) {
+        sections.forEach(section => {
+          const title = section.querySelector('h2').innerText.toLowerCase();
+          if (title.includes(query)) {
+            const div = document.createElement('div');
+            div.textContent = section.querySelector('h2').innerText;
+            div.addEventListener('click', () => {
+              location.href = '#' + section.id;
+              resultsBox.style.display = 'none';
+              searchInput.value = '';
+              // Asegurarse de que la sección esté expandida al navegar a ella
+              section.classList.remove('collapsed');
+            });
+            resultsBox.appendChild(div);
+          }
+        });
+        resultsBox.style.display = resultsBox.innerHTML ? 'block' : 'none';
+      } else {
+        resultsBox.style.display = 'none';
+      }
+    });
+  </script>
+</body>
+</html>
